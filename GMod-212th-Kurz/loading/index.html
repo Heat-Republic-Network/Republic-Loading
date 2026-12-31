@@ -90,8 +90,7 @@
         <path fill="#f3f0e9" d="M0 16 21 24 18 31 6 26ZM72 16 51 24 54 31 66 26ZM8 32 16 35 13 42ZM64 32 56 35 59 42ZM17 47 36 38 55 47 36 57Z"/>
         <path fill="#0c0d0f" d="M28 47 36 43 44 47 36 51Z"/>
       </svg>
-      <!-- GMod ersetzt diesen Vorschaunamen automatisch durch den Servernamen. -->
-      <h1 class="clip" id="server">Republic Network</h1>
+      <h1 class="clip" id="server">Zero Gaming</h1>
     </div>
     <div class="meta row">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
@@ -123,7 +122,6 @@
       function el(id) { return document.getElementById(id); }
       var total = 0, needed = null;
       window.GameDetails = function (name, url, map, slots, steamId, mode) {
-        if (name) el("server").textContent = name;
         el("mode").textContent = mode || "Garry’s Mod";
         el("map").textContent = map || "";
         el("location").hidden = !map;
