@@ -20,7 +20,11 @@
       height: 12.77%; height: var(--rail);
     }
     header { top: 0 }
-    footer { bottom: 0 }
+    /* Platz für den separaten GMod-Ladedialog mit Abbrechen-Schaltfläche. */
+    footer {
+      bottom: 0; min-height: 94px;
+      padding-right: 432px; padding-right: max(432px, 24vw);
+    }
     .row { display: flex; align-items: center; min-width: 0 }
     .clip { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0 }
     .brand { flex: 1 }
@@ -37,12 +41,12 @@
     [hidden] { display: none !important }
     main {
       position: absolute; top: 12.77%; bottom: 12.77%; width: 100%;
-      top: var(--rail); bottom: var(--rail);
+      top: var(--rail); bottom: max(94px, var(--rail));
       background: #0c0d0f url("vorschau.jpg") no-repeat center / contain;
     }
     video { display: block; width: 100%; height: 100%; object-fit: contain; opacity: 0 }
-    video.ready { opacity: 1; transition: opacity .24s }
-    .load { flex: 1; margin-right: 2em }
+    video.ready { opacity: 1 }
+    .load { flex: 1 }
     .signal { display: flex; margin: 0 1.2em 0 .25em; transform: skew(-22deg) }
     .signal i {
       width: .36em; height: 1.18em; margin-right: .22em; background: var(--accent);
@@ -55,14 +59,24 @@
     #status { font-size: 1.06em; font-weight: 600; letter-spacing: .015em }
     #file { margin-top: .25em; font: .85em Consolas, monospace; color: #b6b9bf }
     #count { color: var(--accent); margin-left: 1em; white-space: nowrap; font-variant-numeric: tabular-nums }
-    .credit { font-size: .78em; letter-spacing: .12em; font-weight: 600; text-transform: uppercase; color: #b0b3ba }
+    .credit { margin-left: 2.5em; font-size: .78em; letter-spacing: .12em; font-weight: 600; text-transform: uppercase; color: #b0b3ba }
     .credit strong { color: #f1e7db; letter-spacing: .16em }
     .credit span { margin: 0 .8em; color: var(--accent) }
     .meter { position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: #36373b }
-    #progress { height: 100%; width: 0; background: var(--accent); transition: width .25s }
+    #progress { height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0) }
+    @media (max-width: 1340px) { .credit { display: none } }
+    @media (max-width: 980px) {
+      .load { flex-wrap: wrap }
+      .message { flex-basis: calc(100% - 4em) }
+      #count { margin: .4em 0 0 3.2em; font-size: .9em }
+    }
+    @media (max-width: 740px) {
+      footer { padding-right: 4vw; padding-bottom: 90px; min-height: 155px }
+      main { bottom: max(155px, var(--rail)) }
+    }
     @media (max-aspect-ratio: 3/2) {
       header { top: calc(32vh - 20.9375vw) }
-      footer { bottom: calc(32vh - 20.9375vw) }
+      footer { bottom: max(0px, calc(32vh - 20.9375vw)) }
       .credit { display: none }
     }
     @media (max-width: 760px), (max-height: 520px) {
@@ -79,7 +93,7 @@
 <body>
   <main>
     <video id="film" autoplay muted loop playsinline aria-hidden="true"
-           poster="vorschau.jpg" src="hintergrund.webm"
+           poster="vorschau.jpg" src="hintergrund.webm?v=536"
            onplaying="this.className='ready'" onerror="this.className=''"></video>
   </main>
   <header>
@@ -120,37 +134,56 @@
   <script>
     (function () {
       function el(id) { return document.getElementById(id); }
-      var total = 0, needed = null;
+      var total = 0, needed = null, pending = false;
+      var download = "Dateien werden heruntergeladen …";
+      var statusText = el("status").textContent, fileName = "";
+      var status = el("status"), file = el("file"), count = el("count");
+      var meter = el("meter"), progress = el("progress");
       window.GameDetails = function (name, url, map, slots, steamId, mode) {
         el("mode").textContent = mode || "Garry’s Mod";
         el("map").textContent = map || "";
         el("location").hidden = !map;
       };
-      window.SetStatusChanged = function (status) {
-        if (status) el("status").textContent = status;
-        el("file").hidden = true;
+      window.SetStatusChanged = function (value) {
+        if (value) statusText = value;
+        fileName = "";
+        schedule();
       };
-      window.DownloadingFile = function (file) {
-        el("status").textContent = "Dateien werden heruntergeladen …";
-        el("file").textContent = file || "";
-        el("file").hidden = !file;
+      window.DownloadingFile = function (value) {
+        statusText = download;
+        fileName = value || "";
+        schedule();
       };
-      // Die Dateianzahl ist kein Prozentwert für den gesamten Serverbeitritt.
-      function updateFiles() {
+      window.SetFilesTotal = function (n) { total = Number(n); schedule(); };
+      window.SetFilesNeeded = function (n) {
+        needed = Number(n);
+        if (needed === 0) {
+          fileName = "";
+          if (statusText === download) statusText = "Spiel wird geladen …";
+        }
+        schedule();
+      };
+      // Bei vielen Dateien nur den letzten Stand pro 100 ms zeichnen.
+      function schedule() {
+        if (pending) return;
+        pending = true;
+        setTimeout(render, 100);
+      }
+      function render() {
+        pending = false;
+        if (status.textContent !== statusText) status.textContent = statusText;
+        if (file.textContent !== fileName) file.textContent = fileName;
+        if (file.hidden !== !fileName) file.hidden = !fileName;
         var known = total > 0 && needed !== null && needed > 0 && needed <= total;
-        el("meter").hidden = el("count").hidden = !known;
+        if (meter.hidden !== !known) meter.hidden = count.hidden = !known;
         if (known) {
-          el("count").textContent = (total - needed) + " / " + total + " Dateien";
-          el("progress").style.width = (100 * (total - needed) / total) + "%";
-        } else if (needed === 0) {
-          el("file").hidden = true;
-          if (el("status").textContent === "Dateien werden heruntergeladen …") {
-            el("status").textContent = "Spiel wird geladen …";
+          var label = (total - needed) + " / " + total + " Dateien";
+          if (count.textContent !== label) {
+            count.textContent = label;
+            progress.style.transform = "scaleX(" + ((total - needed) / total) + ")";
           }
         }
       }
-      window.SetFilesTotal = function (n) { total = Number(n); updateFiles(); };
-      window.SetFilesNeeded = function (n) { needed = Number(n); updateFiles(); };
     }());
   </script>
 </body>
