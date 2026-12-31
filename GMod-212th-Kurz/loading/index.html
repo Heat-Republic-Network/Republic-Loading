@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Serverbeitritt · The 212th</title>
+  <style>
+    * { box-sizing: border-box }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden }
+    body {
+      background: #0c0d0f; color: #f7f6f3;
+      font: 16px "Segoe UI", Arial, sans-serif;
+      font-size: clamp(14px, 1.65vh, 32px);
+      --accent: #ffac50;
+      --rail: clamp(9vh, calc(50vh - 20.9375vw), 18vh);
+    }
+    header, footer {
+      position: absolute; left: 0; right: 0; padding: 0 4vw;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 12.77%; height: var(--rail);
+    }
+    header { top: 0 }
+    footer { bottom: 0 }
+    .row { display: flex; align-items: center; min-width: 0 }
+    .clip { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0 }
+    .brand { flex: 1 }
+    .crest { height: 3.05em; width: 3.6em; flex: none; margin-right: 1em }
+    h1 {
+      margin: 0; font-size: 1.33em; line-height: 1.3;
+      font-weight: 750; text-transform: uppercase; letter-spacing: .105em;
+    }
+    .meta { max-width: 47%; margin-left: 2em; color: #d3d5d9 }
+    .meta svg { flex: none; width: 1.25em; height: 1.25em; margin-right: .65em; color: var(--accent) }
+    #mode { text-transform: uppercase; font-weight: 600; font-size: .85em; letter-spacing: .12em }
+    #map { font-family: Consolas, monospace; font-size: .95em }
+    #location { border-left: 1px solid #44454a; margin-left: 1.6em; padding-left: 1.6em }
+    [hidden] { display: none !important }
+    main {
+      position: absolute; top: 12.77%; bottom: 12.77%; width: 100%;
+      top: var(--rail); bottom: var(--rail);
+      background: #0c0d0f url("vorschau.jpg") no-repeat center / contain;
+    }
+    video { display: block; width: 100%; height: 100%; object-fit: contain; opacity: 0 }
+    video.ready { opacity: 1; transition: opacity .24s }
+    .load { flex: 1; margin-right: 2em }
+    .signal { display: flex; margin: 0 1.2em 0 .25em; transform: skew(-22deg) }
+    .signal i {
+      width: .36em; height: 1.18em; margin-right: .22em; background: var(--accent);
+      animation: pulse 1.4s infinite ease-in-out;
+    }
+    .signal i:nth-child(2) { animation-delay: .16s }
+    .signal i:nth-child(3) { animation-delay: .32s }
+    @keyframes pulse { 0%, 75%, 100% { opacity: .35 } 35% { opacity: 1 } }
+    .message { flex: 1; min-width: 0 }
+    #status { font-size: 1.06em; font-weight: 600; letter-spacing: .015em }
+    #file { margin-top: .25em; font: .85em Consolas, monospace; color: #b6b9bf }
+    #count { color: var(--accent); margin-left: 1em; white-space: nowrap; font-variant-numeric: tabular-nums }
+    .credit { font-size: .78em; letter-spacing: .12em; font-weight: 600; text-transform: uppercase; color: #b0b3ba }
+    .credit strong { color: #f1e7db; letter-spacing: .16em }
+    .credit span { margin: 0 .8em; color: var(--accent) }
+    .meter { position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: #36373b }
+    #progress { height: 100%; width: 0; background: var(--accent); transition: width .25s }
+    @media (max-aspect-ratio: 3/2) {
+      header { top: calc(32vh - 20.9375vw) }
+      footer { bottom: calc(32vh - 20.9375vw) }
+      .credit { display: none }
+    }
+    @media (max-width: 760px), (max-height: 520px) {
+      body { font-size: 12px }
+      .crest { width: 2.7em; height: 2.3em }
+      .credit, #location, #file { display: none }
+      .load { margin: 0 }
+      h1 { font-size: 1.05em }
+    }
+    @media (max-width: 480px) { .meta { display: none } }
+    @media (prefers-reduced-motion: reduce) { .signal i { animation: none } }
+  </style>
+</head>
+<body>
+  <main>
+    <video id="film" autoplay muted loop playsinline aria-hidden="true"
+           poster="vorschau.jpg" src="hintergrund.webm"
+           onplaying="this.className='ready'" onerror="this.className=''"></video>
+  </main>
+  <header>
+    <div class="brand row">
+      <svg class="crest" viewBox="0 0 72 60" aria-hidden="true">
+        <path fill="#ffac50" d="M36 1 54 41 36 32 18 41Z"/>
+        <path fill="#0c0d0f" d="M36 15 42 31 36 27 30 31Z"/>
+        <path fill="#f3f0e9" d="M0 16 21 24 18 31 6 26ZM72 16 51 24 54 31 66 26ZM8 32 16 35 13 42ZM64 32 56 35 59 42ZM17 47 36 38 55 47 36 57Z"/>
+        <path fill="#0c0d0f" d="M28 47 36 43 44 47 36 51Z"/>
+      </svg>
+      <!-- GMod ersetzt diesen Vorschaunamen automatisch durch den Servernamen. -->
+      <h1 class="clip" id="server">Republic Network</h1>
+    </div>
+    <div class="meta row">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/>
+      </svg>
+      <span class="clip" id="mode">Star Wars RP</span>
+      <div id="location" class="row" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3ZM9 3v15M15 6v15"/>
+        </svg>
+        <span class="clip" id="map"></span>
+      </div>
+    </div>
+  </header>
+  <footer>
+    <div id="meter" class="meter" hidden><div id="progress"></div></div>
+    <div class="row load">
+      <div class="signal" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="message">
+        <div class="clip" id="status" role="status">Verbindung wird hergestellt …</div>
+        <div class="clip" id="file" hidden></div>
+      </div>
+      <span id="count" hidden></span>
+    </div>
+    <div class="credit"><strong>The 212th</strong><span>/</span>Hoplite Visual Effects</div>
+  </footer>
+  <script>
+    (function () {
+      function el(id) { return document.getElementById(id); }
+      var total = 0, needed = null;
+      window.GameDetails = function (name, url, map, slots, steamId, mode) {
+        if (name) el("server").textContent = name;
+        el("mode").textContent = mode || "Garry’s Mod";
+        el("map").textContent = map || "";
+        el("location").hidden = !map;
+      };
+      window.SetStatusChanged = function (status) {
+        if (status) el("status").textContent = status;
+        el("file").hidden = true;
+      };
+      window.DownloadingFile = function (file) {
+        el("status").textContent = "Dateien werden heruntergeladen …";
+        el("file").textContent = file || "";
+        el("file").hidden = !file;
+      };
+      // Die Dateianzahl ist kein Prozentwert für den gesamten Serverbeitritt.
+      function updateFiles() {
+        var known = total > 0 && needed !== null && needed > 0 && needed <= total;
+        el("meter").hidden = el("count").hidden = !known;
+        if (known) {
+          el("count").textContent = (total - needed) + " / " + total + " Dateien";
+          el("progress").style.width = (100 * (total - needed) / total) + "%";
+        } else if (needed === 0) {
+          el("file").hidden = true;
+          if (el("status").textContent === "Dateien werden heruntergeladen …") {
+            el("status").textContent = "Spiel wird geladen …";
+          }
+        }
+      }
+      window.SetFilesTotal = function (n) { total = Number(n); updateFiles(); };
+      window.SetFilesNeeded = function (n) { needed = Number(n); updateFiles(); };
+    }());
+  </script>
+</body>
+</html>
